@@ -13,6 +13,11 @@ interface SidebarProps {
 export function Sidebar({ threads, activeThreadId, onSelectThread, onNewChat, onDeleteThread }: SidebarProps) {
   return (
     <div className="w-64 bg-gray-900 text-white flex flex-col h-full border-r border-gray-800 flex-shrink-0">
+      <div className="p-4 border-b border-gray-800">
+        <h1 className="text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">
+          Smart Chat Agent
+        </h1>
+      </div>
       <div className="p-4">
         <button
           onClick={onNewChat}

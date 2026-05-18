@@ -135,6 +135,10 @@ export function AppShell() {
 
       if (res.ok) {
         const data = await res.json();
+        if (data.searchUsed) {
+          data.message.webSearchEnabled = 1;
+        }
+        
         // Replace messages to avoid duplicates if optimistic doesn't match DB exactly, but simpler is re-fetching or appending.
         // The API returns the assistant message and updated thread.
         setMessages((prev) => [
@@ -163,6 +167,52 @@ export function AppShell() {
     } catch (error) {
       console.error("Failed to send message:", error);
       setMessages((prev) => prev.filter((m) => m.id !== optimisticMsg.id));
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const handleApproveEmail = async (draftId: string, email: string, subject?: string, body?: string) => {
+    try {
+      await fetch("http://localhost:8000/api/email/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ draftId, recipientEmail: email, subject, body }),
+      });
+      // Updating UI is handled inside EmailDraftCard mostly, but we can refetch thread to be clean
+      if (activeThreadId) fetchThreadDetails(activeThreadId);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleRejectEmail = async (draftId: string) => {
+    try {
+      await fetch("http://localhost:8000/api/email/reject", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ draftId }),
+      });
+      if (activeThreadId) fetchThreadDetails(activeThreadId);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleRegenerateEmail = async (draftId: string, feedback: string) => {
+    setIsSending(true);
+    try {
+      const res = await fetch("http://localhost:8000/api/email/regenerate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ draftId, feedback }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMessages((prev) => [...prev, data.message]);
+      }
+    } catch (err) {
+      console.error(err);
     } finally {
       setIsSending(false);
     }
@@ -205,6 +255,9 @@ export function AppShell() {
           messages={messages}
           isLoading={isSending || isLoadingMessages}
           onSendMessage={handleSendMessage}
+          onApproveEmail={handleApproveEmail}
+          onRejectEmail={handleRejectEmail}
+          onRegenerateEmail={handleRegenerateEmail}
         />
       </div>
     </div>

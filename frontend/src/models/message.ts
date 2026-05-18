@@ -5,4 +5,10 @@ export interface Message {
   content: string;
   webSearchEnabled: number;
   createdAt: number;
+  emailDraft?: {
+    id: string;
+    subject: string;
+    body: string;
+    status: string;
+  };
 }

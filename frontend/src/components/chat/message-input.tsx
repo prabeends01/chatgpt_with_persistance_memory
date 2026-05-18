@@ -32,19 +32,10 @@ export function MessageInput({ onSendMessage, isLoading }: MessageInputProps) {
     <div className="border-t border-gray-800 bg-gray-900 p-4">
       <div className="max-w-3xl mx-auto relative flex flex-col gap-2">
         <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => setWebSearchEnabled(!webSearchEnabled)}
-            className={clsx(
-              "flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border",
-              webSearchEnabled
-                ? "bg-blue-600 border-blue-500 text-white"
-                : "bg-gray-800 border-gray-700 text-gray-400 hover:bg-gray-700 hover:text-white"
-            )}
-          >
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-gray-500">
             <Globe size={14} />
-            Web Search {webSearchEnabled ? "ON" : "OFF"}
-          </button>
+            Searches web automatically when needed
+          </div>
         </div>
         
         <form onSubmit={handleSubmit} className="relative flex items-center bg-gray-800 rounded-2xl border border-gray-700 focus-within:border-gray-500 focus-within:ring-1 focus-within:ring-gray-500 overflow-hidden">

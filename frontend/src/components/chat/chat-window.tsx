@@ -8,9 +8,12 @@ interface ChatWindowProps {
   messages: Message[];
   isLoading: boolean;
   onSendMessage: (content: string, webSearchEnabled: boolean) => void;
+  onApproveEmail: (draftId: string, email: string, subject?: string, body?: string) => Promise<void>;
+  onRejectEmail: (draftId: string) => Promise<void>;
+  onRegenerateEmail: (draftId: string, feedback: string) => Promise<void>;
 }
 
-export function ChatWindow({ thread, messages, isLoading, onSendMessage }: ChatWindowProps) {
+export function ChatWindow({ thread, messages, isLoading, onSendMessage, onApproveEmail, onRejectEmail, onRegenerateEmail }: ChatWindowProps) {
   return (
     <div className="flex-1 flex flex-col h-full bg-gray-950">
       {/* Header */}
@@ -21,7 +24,13 @@ export function ChatWindow({ thread, messages, isLoading, onSendMessage }: ChatW
       </header>
 
       {/* Main Content */}
-      <MessageList messages={messages} isLoading={isLoading} />
+      <MessageList 
+        messages={messages} 
+        isLoading={isLoading} 
+        onApproveEmail={onApproveEmail}
+        onRejectEmail={onRejectEmail}
+        onRegenerateEmail={onRegenerateEmail}
+      />
 
       {/* Input Area */}
       <MessageInput onSendMessage={onSendMessage} isLoading={isLoading} />

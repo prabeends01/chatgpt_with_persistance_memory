@@ -3,13 +3,17 @@ import { Message } from "../../models/message";
 import ReactMarkdown from "react-markdown";
 import clsx from "clsx";
 import { Bot, User, Globe } from "lucide-react";
+import { EmailDraftCard } from "./email-draft-card";
 
 interface MessageListProps {
   messages: Message[];
   isLoading: boolean;
+  onApproveEmail: (draftId: string, email: string, subject?: string, body?: string) => Promise<void>;
+  onRejectEmail: (draftId: string) => Promise<void>;
+  onRegenerateEmail: (draftId: string, feedback: string) => Promise<void>;
 }
 
-export function MessageList({ messages, isLoading }: MessageListProps) {
+export function MessageList({ messages, isLoading, onApproveEmail, onRejectEmail, onRegenerateEmail }: MessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -49,15 +53,24 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
               "max-w-[85%] rounded-2xl px-5 py-4",
               msg.role === "user" ? "bg-gray-800 text-white" : "bg-transparent text-gray-100"
             )}>
-              {msg.webSearchEnabled === 1 && msg.role === "user" && (
+              {msg.webSearchEnabled === 1 && (
                  <div className="flex items-center gap-1.5 text-xs text-blue-400 mb-2 font-medium">
                     <Globe size={12} />
-                    Web Search Enabled
+                    {msg.role === "assistant" ? "Used web results" : "Web Search Requested"}
                  </div>
               )}
               <div className="prose prose-invert max-w-none">
                 <ReactMarkdown>{msg.content}</ReactMarkdown>
               </div>
+              
+              {msg.emailDraft && (
+                <EmailDraftCard
+                  draft={msg.emailDraft}
+                  onApprove={onApproveEmail}
+                  onReject={onRejectEmail}
+                  onRegenerate={onRegenerateEmail}
+                />
+              )}
             </div>
 
             {msg.role === "user" && (

@@ -23,3 +23,18 @@ class Message(Base):
     created_at = Column(Integer, nullable=False)
 
     thread = relationship("Thread", back_populates="messages")
+
+class EmailDraft(Base):
+    __tablename__ = "email_drafts"
+
+    id = Column(String, primary_key=True, index=True)
+    thread_id = Column(String, ForeignKey("threads.id", ondelete="CASCADE"), nullable=False, index=True)
+    assistant_message_id = Column(String, nullable=True)
+    subject = Column(String, nullable=True)
+    body = Column(String, nullable=False)
+    status = Column(String, nullable=False, default="draft_pending_approval")
+    recipient_email = Column(String, nullable=True)
+    created_at = Column(Integer, nullable=False)
+    updated_at = Column(Integer, nullable=False)
+
+    thread = relationship("Thread")
